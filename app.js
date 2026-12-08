@@ -6,11 +6,12 @@
   var STATE_CACHE = 'acte-la-zi-stare';
 
   /* ---------- Culori și pictograme ---------- */
+  // bg = fundalul butonului, fg = pictograma, dk = textul butonului
   var COLORS = {
-    blue: { bg: '#E8F0FA', fg: '#3A6EA5' }, green: { bg: '#E5F3EB', fg: '#2E8559' },
-    sand: { bg: '#FBF0E1', fg: '#B9752B' }, teal: { bg: '#E2F1F1', fg: '#2C7A7B' },
-    lav: { bg: '#EEEAF8', fg: '#6852A8' }, rose: { bg: '#FAE9E8', fg: '#B9534F' },
-    gray: { bg: '#ECEFF3', fg: '#56626E' }, olive: { bg: '#F1F2E0', fg: '#727E28' }
+    blue: { bg: '#DCE8F6', fg: '#2F65A0', dk: '#1C4A7C' }, green: { bg: '#D8EEE1', fg: '#27804F', dk: '#1A5E3B' },
+    sand: { bg: '#F8E6CC', fg: '#B06A1F', dk: '#844A10' }, teal: { bg: '#D3EBEB', fg: '#23797A', dk: '#165B5B' },
+    lav: { bg: '#E4DDF5', fg: '#6249A6', dk: '#463184' }, rose: { bg: '#F7DCDA', fg: '#B4473F', dk: '#8C3027' },
+    gray: { bg: '#E1E6EC', fg: '#4D5A67', dk: '#323E49' }, olive: { bg: '#E9EBCF', fg: '#6C7720', dk: '#4F5812' }
   };
 
   var ICONS = {
@@ -55,7 +56,7 @@
   function icon(name) { return svg(ICONS[name] || ICONS.doc); }
   function ui(name, sw) { return svg(UI[name], sw); }
   function col(t) { return COLORS[(t && t.color)] || COLORS.gray; }
-  function tvars(t) { var c = col(t); return '--tbg:' + c.bg + ';--tfg:' + c.fg; }
+  function tvars(t) { var c = col(t); return '--tbg:' + c.bg + ';--tfg:' + c.fg + ';--tdk:' + c.dk; }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -81,7 +82,7 @@
       ],
       members: [],
       docs: [],
-      prefs: { mode: 'tiles', member: '', hideNotifBanner: false }
+      prefs: { mode: 'tiles', member: '', hideNotifBanner: false, scale: 2 }
     };
   }
 
@@ -159,6 +160,7 @@
   var app = $('#app');
 
   function render() {
+    document.body.classList.toggle('on-type', view.name === 'type');
     if (view.name === 'type' && typeById(view.typeId)) renderType();
     else { view = { name: 'home' }; renderHome(); }
   }
@@ -206,7 +208,7 @@
         : '<div class="empty"><p>Nu există acte pentru selecția aceasta.</p></div>';
     } else {
       h += '<div class="grid">' + state.types.map(function (t) { return tile(t, docs); }).join('') +
-        '<button class="tile add" data-act="add-type"><span class="plus">' + svg(UI.plus, 2.6) + '</span><span>Tip nou</span></button></div>';
+        '<button class="tile add" data-act="add-type"><span class="plus">' + svg(UI.plus, 2.6) + '</span><span class="tile-name">Tip nou</span></button></div>';
     }
     app.innerHTML = h;
   }
@@ -225,9 +227,9 @@
       var FLAG = { expired: 'Expirat', urgent: 'Urgent', soon: '≤ 10 zile', month: '≤ 30 zile' };
       if (FLAG[inf.st.cls]) flag = '<span class="flag st-' + inf.st.cls + '">' + FLAG[inf.st.cls] + '</span>';
     } else meta = 'niciun act';
-    return '<button class="tile" data-act="open-type" data-id="' + esc(t.id) + '" style="' + tvars(t) + '">' + flag +
+    return '<button class="tile" data-act="open-type" data-id="' + esc(t.id) + '" style="' + tvars(t) + '">' +
       '<span class="tile-ico">' + icon(t.icon) + '</span>' +
-      '<span><span class="tile-name">' + esc(t.name) + '</span><span class="tile-meta">' + meta + '</span></span></button>';
+      '<span class="tile-name">' + esc(t.name) + '</span><span class="tile-meta">' + meta + '</span>' + flag + '</button>';
   }
 
   function docRow(d, withRenew) {
@@ -454,6 +456,10 @@
       (perm === 'granted' ? '<button class="btn soft block" data-act="notif-test">' + ui('bell') + 'Trimite o notificare de probă</button>' : '') +
       '<button class="btn block" data-act="ics-all">' + ui('cal') + 'Adaugă toate mementourile în calendar</button></div>' +
 
+      '<div class="set-block"><h3>🔠 Mărimea textului</h3><p>Se aplică imediat, doar pe acest dispozitiv.</p><div class="seg">' +
+      [[1, 'Normal'], [1.5, 'Mare'], [2, 'Foarte mare']].map(function (o) {
+        return '<button data-act="scale" data-v="' + o[0] + '" class="' + (+state.prefs.scale === o[0] ? 'on' : '') + '">' + o[1] + '</button>';
+      }).join('') + '</div></div>' +
       '<div class="set-block"><h3>👪 Membrii familiei</h3><p>Apar în lista „Al cui este?”. Poți redenumi direct în căsuță.</p>' +
       '<div id="members">' + state.members.map(function (m) {
         return '<div class="member-row"><input type="text" value="' + esc(m.name) + '" data-member="' + esc(m.id) + '" maxlength="40" aria-label="Nume membru">' +
@@ -471,7 +477,7 @@
       (deferredInstall ? '<div class="set-block"><h3>📲 Instalare</h3><button class="btn primary block" data-act="install">Instalează aplicația</button></div>' :
         (isIOS && !isStandalone() ? '<div class="set-block"><h3>📲 Instalare pe iPhone</h3><p>În Safari apasă butonul <b>Partajează</b> (pătratul cu săgeată), apoi <b>Adaugă pe ecranul principal</b>.</p></div>' : '')) +
 
-      '<div class="set-block"><h3>ℹ️ Despre</h3><p>Acte la Zi · versiunea 1.0<br>Statusuri: <span class="pill st-expired">Expirat</span> <span class="pill st-urgent">≤ 3 zile</span> <span class="pill st-soon">≤ 10 zile</span> <span class="pill st-month">≤ 30 zile</span> <span class="pill st-ok">Valabil</span></p></div>' +
+      '<div class="set-block"><h3>ℹ️ Despre</h3><p>Acte la Zi · versiunea 1.1<br>Statusuri: <span class="pill st-expired">Expirat</span> <span class="pill st-urgent">≤ 3 zile</span> <span class="pill st-soon">≤ 10 zile</span> <span class="pill st-month">≤ 30 zile</span> <span class="pill st-ok">Valabil</span></p></div>' +
       '<div class="actions"><button class="btn primary" data-act="close">Gata</button></div>';
     openSheet(h);
   }
@@ -614,6 +620,9 @@
       case 'save-doc': saveDoc(); break;
       case 'mode': state.prefs.mode = el.dataset.mode; save(); render(); break;
       case 'settings': openSettings(); break;
+      case 'scale':
+        state.prefs.scale = +el.dataset.v; applyScale(); save(); render(); openSettings();
+        break;
       case 'hide-banner': state.prefs.hideNotifBanner = true; save(); render(); break;
       case 'notif-enable': enableNotifications(); break;
       case 'notif-test': showNotification('🔔 Acte la Zi', 'Așa vor arăta mementourile pentru actele care expiră.', 'test'); break;
@@ -753,6 +762,11 @@
     if (e.target.id === 'f-newmember') { e.preventDefault(); $('[data-act="member-inline"]').click(); }
   });
 
+  function applyScale() {
+    var v = +state.prefs.scale; if (!(v >= 1 && v <= 2)) v = 2;
+    document.documentElement.style.setProperty('--scale', v);
+  }
+
   /* ---------- Pornire ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js').then(function () {
@@ -764,6 +778,7 @@
   });
   setInterval(function () { if (!sheet.open) render(); checkReminders(); }, 30 * 60 * 1000);
 
+  applyScale();
   render();
   syncForServiceWorker();
   checkReminders();

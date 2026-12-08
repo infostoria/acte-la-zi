@@ -1,7 +1,7 @@
 /* Acte la Zi — service worker: funcționare offline + notificări */
 importScripts('./core.js');
 
-var VERSION = 'acte-la-zi-v1';
+var VERSION = 'acte-la-zi-v2';
 var STATE_CACHE = 'acte-la-zi-stare';
 var SHELL = [
   './', './index.html', './style.css', './app.js', './core.js', './manifest.webmanifest',
