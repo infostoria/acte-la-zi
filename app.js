@@ -210,6 +210,8 @@
       h += '<div class="grid">' + state.types.map(function (t) { return tile(t, docs); }).join('') +
         '<button class="tile add" data-act="add-type"><span class="plus">' + svg(UI.plus, 2.6) + '</span><span class="tile-name">Tip nou</span></button></div>';
     }
+    h += '<footer class="semnatura"><p>✨ Acum ai totul la zi și nu mai afli de la poliție că a expirat <span style="white-space:nowrap">ITP-ul. 😄</span></p>' +
+      '<p class="autor">Lupașcu Veronica © 2026</p></footer>';
     app.innerHTML = h;
   }
 
@@ -477,7 +479,7 @@
       (deferredInstall ? '<div class="set-block"><h3>📲 Instalare</h3><button class="btn primary block" data-act="install">Instalează aplicația</button></div>' :
         (isIOS && !isStandalone() ? '<div class="set-block"><h3>📲 Instalare pe iPhone</h3><p>În Safari apasă butonul <b>Partajează</b> (pătratul cu săgeată), apoi <b>Adaugă pe ecranul principal</b>.</p></div>' : '')) +
 
-      '<div class="set-block"><h3>ℹ️ Despre</h3><p>Acte la Zi · versiunea 1.1<br>Statusuri: <span class="pill st-expired">Expirat</span> <span class="pill st-urgent">≤ 3 zile</span> <span class="pill st-soon">≤ 10 zile</span> <span class="pill st-month">≤ 30 zile</span> <span class="pill st-ok">Valabil</span></p></div>' +
+      '<div class="set-block"><h3>ℹ️ Despre</h3><p>Acte la Zi · versiunea 1.2<br>Statusuri: <span class="pill st-expired">Expirat</span> <span class="pill st-urgent">≤ 3 zile</span> <span class="pill st-soon">≤ 10 zile</span> <span class="pill st-month">≤ 30 zile</span> <span class="pill st-ok">Valabil</span></p></div>' +
       '<div class="actions"><button class="btn primary" data-act="close">Gata</button></div>';
     openSheet(h);
   }

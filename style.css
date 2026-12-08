@@ -159,6 +159,11 @@ main { max-width: 1132px; margin: 0 auto; padding: 16px; }
 .calm { background: var(--st-ok-bg); color: #22654A; padding: 14px 16px; border-radius: var(--r); font-weight: 650; display: flex; gap: 10px; align-items: center; font-size: .9rem; }
 .calm svg { width: 1.4rem; height: 1.4rem; flex: none; }
 
+/* ---------- Semnătura de jos ---------- */
+.semnatura { margin: 2rem 0 .5rem; padding-top: 1rem; border-top: 1px solid #D6DDE2; text-align: center; color: var(--muted); }
+.semnatura p { margin: 0 auto; max-width: 30em; font-size: .78rem; line-height: 1.35; }
+.semnatura .autor { margin-top: .35rem; font-weight: 650; color: #4A5763; }
+
 /* ---------- Pagina unui tip ---------- */
 .type-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
 .type-head .ico { width: 3.2rem; height: 3.2rem; border-radius: 15px; }
